@@ -1,0 +1,29 @@
+{
+  "name": "linhai/shortlink-platform",
+  "description": "短链平台 PHP API 与安全传输",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": "^8.4",
+    "ext-json": "*",
+    "ext-mbstring": "*",
+    "ext-openssl": "*",
+    "ext-pdo": "*",
+    "ext-pdo_mysql": "*",
+    "ext-zip": "*",
+    "web-token/jwt-library": "4.0.9"
+  },
+  "suggest": {
+    "ext-gmp": "建议启用以提高 RSA-OAEP-256 的大整数运算性能；JOSE 库具有纯 PHP 回退。",
+    "ext-pdo_sqlite": "运行隔离 SQLite 集成测试与合成迁移测试时需要。"
+  },
+  "autoload": {
+    "psr-4": {
+      "Shortlink\\": "src/"
+    }
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": {}
+  }
+}

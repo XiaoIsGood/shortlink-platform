@@ -1,0 +1,21 @@
+[Unit]
+Description=Shortlink platform isolated MySQL
+After=network.target
+[Service]
+Type=simple
+User=shortlinkdb
+Group=shortlinkdb
+RuntimeDirectory=shortlink-platform-mysql
+RuntimeDirectoryMode=0750
+ExecStart=/www/server/mysql/bin/mysqld --defaults-file=/etc/shortlink-platform/mysql.cnf
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=4096
+MemoryAccounting=true
+MemoryHigh=220M
+MemoryMax=300M
+TimeoutStartSec=90
+TimeoutStopSec=90
+UMask=0077
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=Clean expired shortlink platform runtime state
+After=shortlink-platform-mysql.service
+Requires=shortlink-platform-mysql.service
+
+[Service]
+Type=oneshot
+User=shortlink
+Group=shortlink
+Environment=SHORTLINK_CONFIG=/etc/shortlink-platform/config.php
+ExecStart=/opt/codex/php/8.4.27/bin/php /srv/shortlink-platform/current/server/bin/maintenance.php
+UMask=0077
+MemoryMax=192M
+TimeoutStartSec=120

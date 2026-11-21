@@ -1,0 +1,82 @@
+# 合并到宝塔 short.example.com 的现有 HTTPS server 块，不另启 Nginx 实例。
+# 保留实际 listen、server_name、证书路径、证书续期验证及宝塔 SSL 标记块。
+# 替换旧 YOURLS 的 root、PHP location、伪静态和图片/JS/CSS 缓存 location，
+# 避免旧规则截获 /admin/ 或将旧 loader 暴露为 PHP 入口。
+# 宝塔站点目录登记为 /www/wwwroot/short.example.com，运行目录为 /server/public。
+# 任何 HTTP -> HTTPS 302 在独立 HTTP server 的 location / 内也应加 no-store；
+# ACME /.well-known/ 验证仍按现有宝塔配置处理。
+# 在本 vhost 的 server 块之外、http 上下文中定义专用格式：
+# log_format shortlink_safe '$remote_addr [$time_local] "$request_method $uri" $status $body_bytes_sent';
+# 各 server 使用 access_log /www/wwwlogs/short.example.com.log shortlink_safe;
+# 不使用包含 $request 或 $args 的格式，避免记录一次性下载令牌等查询参数。
+
+root /www/wwwroot/short.example.com/server/public;
+index index.php;
+client_max_body_size 96k;
+
+add_header X-Content-Type-Options nosniff always;
+add_header Referrer-Policy strict-origin-when-cross-origin always;
+add_header X-Frame-Options DENY always;
+
+location = /admin {
+    add_header Cache-Control "no-store" always;
+    return 302 /admin/;
+}
+
+location = /admin/index.html {
+    alias /www/wwwroot/short.example.com/dist/index.html;
+    add_header Cache-Control "no-store" always;
+    add_header X-Content-Type-Options nosniff always;
+    etag off;
+    if_modified_since off;
+}
+
+# Vite 生成的内容哈希文件；只对实际存在且名称含 8 位哈希的资源长期缓存。
+# 本规则放在下方通用静态资源规则之前，并移除旧站对应的正则 location。
+location ~ "^/admin/(assets/[^/]+-[A-Za-z0-9_-]{8}\.[A-Za-z0-9]+)$" {
+    alias /www/wwwroot/short.example.com/dist/$1;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    add_header X-Content-Type-Options nosniff always;
+}
+
+# 二维码脚本、favicon 等没有内容哈希的资源每次重新验证。
+# 缺失资源直接404，不回落为 HTML。
+location ~ ^/admin/(.+\.(?:js|css|svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|map))$ {
+    alias /www/wwwroot/short.example.com/dist/$1;
+    add_header Cache-Control "no-cache" always;
+    add_header X-Content-Type-Options nosniff always;
+}
+
+location /admin/ {
+    alias /www/wwwroot/short.example.com/dist/;
+    index index.html;
+    try_files $uri $uri/ /admin/index.html;
+    add_header Cache-Control "no-store" always;
+}
+
+location ^~ /api/ {
+    try_files $uri /index.php?$query_string;
+}
+
+location / {
+    try_files $uri /index.php?$query_string;
+}
+
+location = /index.php {
+    include /www/server/nginx/conf/fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME /www/wwwroot/short.example.com/server/public/index.php;
+    fastcgi_param SHORTLINK_CONFIG /etc/shortlink-platform/config.php;
+    fastcgi_param HTTPS on;
+    fastcgi_pass unix:/run/shortlink-platform-php/php-fpm.sock;
+    fastcgi_read_timeout 30s;
+    fastcgi_cache off;
+}
+
+# 只执行唯一前控制器；其余源码、配置和运行文件不在公开 root 中。
+location ~ \.php(?:/|$) {
+    return 404;
+}
+
+location ~ /\. {
+    deny all;
+}

@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up only the shortlink platform isolated database
+After=shortlink-platform-mysql.service
+Requires=shortlink-platform-mysql.service
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /srv/shortlink-platform/current/server/deploy/backup-database.sh --daily
+UMask=0077
+TimeoutStartSec=120

@@ -1,0 +1,9 @@
+[Unit]
+Description=Renew only the shortlink platform IP certificate
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /srv/shortlink-platform/current/server/deploy/renew-ip-certificate.py
+UMask=0077
+TimeoutStartSec=300

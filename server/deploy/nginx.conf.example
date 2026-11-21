@@ -1,0 +1,26 @@
+# 待部署候选，不在本轮应用。必须核实当前域名vhost、证书与FPM socket后合并。
+server {
+    listen 443 ssl;
+    server_name short.example.com;
+    # ssl_certificate /actual/certificate/fullchain.pem;
+    # ssl_certificate_key /actual/certificate/private.key;
+    root /srv/shortlink/current/server/public;
+    index index.php;
+    client_max_body_size 96k;
+
+    location = /admin { return 302 /admin/; }
+    location ^~ /admin/ {
+        alias /srv/shortlink/current/dist/;
+        try_files $uri $uri/ /admin/index.html;
+    }
+    location ^~ /api/ { try_files $uri /index.php?$query_string; }
+    location / { try_files $uri /index.php?$query_string; }
+    location = /index.php {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_param SHORTLINK_CONFIG /srv/shortlink-private/config.php;
+        fastcgi_pass unix:/run/shortlink/php-fpm.sock;
+    }
+    location ~ \.php$ { return 404; }
+    location ~ /\. { deny all; }
+}

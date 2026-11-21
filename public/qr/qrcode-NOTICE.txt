@@ -1,0 +1,12 @@
+qrcode-generator 2.0.4
+作者：Kazuhiko Arase
+许可证：MIT，完整文本见 qrcode-LICENSE.txt。
+项目：https://github.com/kazuhikoarase/qrcode-generator
+包：https://www.npmjs.com/package/qrcode-generator/v/2.0.4
+来源：https://registry.npmjs.org/qrcode-generator/-/qrcode-generator-2.0.4.tgz
+
+本目录的 qrcode-2.0.4.js 和 qrcode-utf8-2.0.4.js 分别原样取自该包
+dist/qrcode.js 和 dist/qrcode_UTF8.js。仅改变文件名，未修改库源码。
+插件使用本地静态文件，不依赖 CDN，也不向二维码服务发送内容。
+
+“QR Code”是 DENSO WAVE INCORPORATED 的注册商标。

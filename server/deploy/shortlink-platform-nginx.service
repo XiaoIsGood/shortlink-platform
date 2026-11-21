@@ -1,0 +1,20 @@
+[Unit]
+Description=Shortlink platform isolated IP HTTPS nginx
+After=network.target shortlink-platform-php.service
+Requires=shortlink-platform-php.service
+[Service]
+Type=forking
+RuntimeDirectory=shortlink-platform-nginx
+RuntimeDirectoryMode=0755
+PIDFile=/run/shortlink-platform-nginx/nginx.pid
+ExecStartPre=/www/server/nginx/sbin/nginx -t -p /srv/shortlink-platform/ -c /etc/shortlink-platform/nginx.conf
+ExecStart=/www/server/nginx/sbin/nginx -p /srv/shortlink-platform/ -c /etc/shortlink-platform/nginx.conf
+ExecReload=/bin/kill -HUP $MAINPID
+ExecStop=/bin/kill -QUIT $MAINPID
+Restart=on-failure
+MemoryAccounting=true
+MemoryMax=96M
+LimitNOFILE=1024
+UMask=0027
+[Install]
+WantedBy=multi-user.target
