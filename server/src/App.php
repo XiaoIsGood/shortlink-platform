@@ -221,7 +221,12 @@ final class App
         }
         $search = trim($this->string($data, 'search', 300, false));
         if ($search !== '') {
-            $where[] = "(l.code LIKE ? ESCAPE '!' OR l.title LIKE ? ESCAPE '!' OR l.target_url LIKE ? ESCAPE '!')";
+            // MySQL 显式按 UTF-8 字符匹配，兼容中文、emoji 和转义符；标题及网址忽略大小写。
+            $code = $this->db->driver === 'mysql' ? 'CONVERT(l.code USING utf8mb4) COLLATE utf8mb4_bin' : 'l.code';
+            $title = $this->db->driver === 'mysql' ? 'LOWER(l.title) COLLATE utf8mb4_bin' : 'l.title';
+            $url = $this->db->driver === 'mysql' ? 'LOWER(l.target_url) COLLATE utf8mb4_bin' : 'l.target_url';
+            $textPattern = $this->db->driver === 'mysql' ? 'LOWER(CONVERT(? USING utf8mb4))' : '?';
+            $where[] = "($code LIKE ? ESCAPE '!' OR $title LIKE $textPattern ESCAPE '!' OR $url LIKE $textPattern ESCAPE '!')";
             $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search) . '%';
             array_push($params, $like, $like, $like);
         }

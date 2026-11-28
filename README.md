@@ -19,13 +19,13 @@
 
 ## 技术栈与要求
 
-| 部分 | 技术或要求 |
-| --- | --- |
-| 后端 | PHP 8.4、PDO、MySQL / InnoDB、utf8mb4 |
+| 部分     | 技术或要求                                                              |
+| -------- | ----------------------------------------------------------------------- |
+| 后端     | PHP 8.4、PDO、MySQL / InnoDB、utf8mb4                                   |
 | PHP 扩展 | PDO MySQL、OpenSSL、mbstring、Zip；建议 GMP，SQLite 测试另需 PDO SQLite |
-| 前端 | Vue 3、TypeScript、Naive UI、UnoCSS、Soybean Admin 基础布局 |
-| 构建 | Node.js 20.19+、固定 pnpm 12.10.1 |
-| 依赖锁 | 根 `pnpm-lock.yaml` 与 `server/composer.lock` |
+| 前端     | Vue 3、TypeScript、Naive UI、UnoCSS、Soybean Admin 基础布局             |
+| 构建     | Node.js 20.19+、固定 pnpm 12.10.1                                       |
+| 依赖锁   | 根 `pnpm-lock.yaml` 与 `server/composer.lock`                           |
 
 PHP 语法与依赖按 8.4 开发；部署前请在实际 MySQL 版本及独立测试库中验证。前端构建需要 Node.js，生产静态页面不需要常驻 Node.js 服务。
 
@@ -117,10 +117,13 @@ php server/tests/public-pages.php
 php server/tests/maintenance.php
 php server/tests/migration.php
 php server/tests/title-test.php
+php server/tests/search-test.php
 python3 server/tests/backup-rotation.py
 ```
 
 集成、加密、维护及合成迁移测试需要 PDO SQLite；集成测试也支持通过 `SHORTLINK_TEST_CONFIG` 指向已准备的独立空 MySQL 测试库。跨语言 HTTP 测试另需隔离服务与本地测试身份，具体要求见后端说明。桌面手机视口检查不能替代真实 iOS/Android 验收；上线前应在自己的运行环境验证权限、备份恢复、证书续期和容量。
+
+`search-test.php` 默认使用 SQLite 内存库，覆盖中文和 emoji 标题、短码大小写、网址、`%_!` 字面匹配、分页汇总及账号归属隔离。MySQL 回归可将 `SHORTLINK_SEARCH_TEST_CONFIG` 指向独立测试库的 PHP 配置；脚本仅使用当前连接的三张临时表，结束时删除，不执行迁移。另支持 `SHORTLINK_SEARCH_TEST_ROOT` 指定项目根目录、`SHORTLINK_SEARCH_TEST_APP` 指定候选 `App.php`，用于对照修复前后的相同测试。MySQL 短码列的 ASCII 字符集与 UTF-8 搜索参数需显式兼容；仅通过 SQLite 不能代替实际 MySQL 验证。
 
 ## 来源与许可证
 
